@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>谜境侦探局｜午夜别墅</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="side-panel">
+      <div class="brand">
+        <span class="brand-mark">谜</span>
+        <div>
+          <p class="eyebrow">Mystery Bureau</p>
+          <h1>谜境侦探局</h1>
+        </div>
+      </div>
+
+      <nav class="progress-nav" id="progressNav"></nav>
+
+      <div class="player-card">
+        <p class="eyebrow">当前角色</p>
+        <h2 id="currentRoleName">未抽取</h2>
+        <p id="currentRoleDesc">完成角色盲盒后解锁你的专属身份。</p>
+      </div>
+
+      <div class="inventory-mini">
+        <p class="eyebrow">线索背包</p>
+        <strong><span id="clueCount">0</span> / <span id="totalClueCount">12</span></strong>
+        <button class="ghost-btn" data-action="go" data-page="inventory">查看背包</button>
+      </div>
+    </aside>
+
+    <main class="main-stage">
+      <section class="page active" id="page-login">
+        <div class="hero-card">
+          <p class="eyebrow">侦探社案件大厅</p>
+          <h2>接取委托，进入午夜别墅现场。</h2>
+          <p class="lead" id="agencyBrief">玩家将阅读剧情、抽取角色、控制小人在房间中搜证，并通过时间线矛盾找出真正的凶手。</p>
+          <div class="feature-pills" id="agencyFeatures"></div>
+          <label class="input-label">
+            玩家昵称
+            <input id="playerNameInput" type="text" placeholder="例如：侦探小林" />
+          </label>
+          <button class="primary-btn" id="loginBtn">进入游戏</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-script">
+        <div class="section-head">
+          <p class="eyebrow">委托档案</p>
+          <h2>选择今晚接手的案件</h2>
+        </div>
+        <div class="script-grid" id="scriptGrid"></div>
+      </section>
+
+      <section class="page" id="page-draw">
+        <div class="section-head">
+          <p class="eyebrow">角色盲盒</p>
+          <h2>抽取你的隐藏身份</h2>
+          <p>每个角色都有公开信息和秘密动机，后续可以扩展为多人模式。</p>
+        </div>
+        <div class="blind-box" id="blindBox">
+          <div class="box-lid"></div>
+          <div class="box-body">?</div>
+        </div>
+        <button class="primary-btn" id="drawRoleBtn">抽取角色</button>
+        <div class="role-result" id="roleResult"></div>
+      </section>
+
+      <section class="page" id="page-story">
+        <div class="section-head">
+          <p class="eyebrow">剧本阅读</p>
+          <h2>死者、角色故事与时间线</h2>
+        </div>
+        <div class="story-layout">
+          <article class="story-card">
+            <h3>序章：停电后的十分钟</h3>
+            <p>21:00，所有人因暴雨滞留在山间别墅。21:28，客厅突然停电。十分钟后，别墅主人沈墨被发现倒在书房，桌上的遗嘱不翼而飞。</p>
+            <p>每个人都声称自己没有进入书房，但厨房垃圾桶、死者身旁的怀表、未发出的短信和 NPC 对话，都在暗示某段证词并不完整。</p>
+            <div class="victim-card" id="victimCard"></div>
+            <button class="primary-btn" data-action="go" data-page="map">进入地图搜证</button>
+          </article>
+          <div class="timeline-card">
+            <h3>公开时间线</h3>
+            <div id="timelineList"></div>
+          </div>
+        </div>
+        <div class="section-head sub-section">
+          <p class="eyebrow">角色档案</p>
+          <h2>每个人案发当天做了什么</h2>
+        </div>
+        <div class="character-grid" id="characterTimelineList"></div>
+      </section>
+
+      <section class="page" id="page-map">
+        <div class="section-head compact">
+          <div>
+            <p class="eyebrow">2D 搜证地图</p>
+            <h2>控制动漫小人调查房间</h2>
+          </div>
+          <div class="controls-tip">方向键 / WASD 移动，靠近物品按 E 调查</div>
+        </div>
+        <div class="game-wrap">
+          <div id="gameCanvas"></div>
+          <aside class="map-info">
+            <h3>调查提示</h3>
+            <p id="nearbyHint">靠近桌子、垃圾桶、死者、NPC 等对象后按 E。</p>
+            <p>NPC 对话也会获得线索卡。不是所有证据都在家具上，案发现场和人物证词同样关键。</p>
+            <div class="voice-room">
+              <p class="eyebrow">语音讨论室模拟</p>
+              <div id="discussionList"></div>
+            </div>
+            <button class="ghost-btn" data-action="go" data-page="inventory">打开线索背包</button>
+            <button class="ghost-btn" data-action="go" data-page="vote">进入最终投票</button>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="page-inventory">
+        <div class="section-head">
+          <p class="eyebrow">线索背包</p>
+          <h2>已获得线索卡</h2>
+          <p>关键线索会影响最终结局。投对凶手但证据不足，只能得到“真相未明”。</p>
+        </div>
+        <div class="evidence-board" id="evidenceBoard"></div>
+        <div class="clue-grid" id="inventoryGrid"></div>
+      </section>
+
+      <section class="page" id="page-vote">
+        <div class="section-head">
+          <p class="eyebrow">最终投票</p>
+          <h2>锁定你认为的凶手</h2>
+        </div>
+        <div class="vote-grid" id="voteGrid"></div>
+        <div class="ending-card hidden" id="endingCard"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="clueModal">
+    <div class="modal-card">
+      <button class="close-btn" id="closeModalBtn">×</button>
+      <p class="eyebrow" id="modalType">线索卡</p>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+      <div class="modal-meta" id="modalMeta"></div>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/main.js"></script>
+  <script src="./js/phaser-game.js"></script>
+</body>
+</html>
