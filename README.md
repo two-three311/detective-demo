@@ -1,1 +1,0 @@
-# mijing-detective-demo
